@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XARF Relay · Abusix Global Reporting console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#EFEEF3;
+    --paper-2:#E5E3EC;
+    --card:#FCFBFD;
+    --ink:#1A1626;
+    --ink-2:#413A52;
+    --steel:#655C77;
+    --line:#D8D4E0;
+    --line-strong:#BEB8CC;
+    --violet:#6D40C4;
+    --violet-ink:#4E2C90;
+    --violet-soft:#EAE1FA;
+    --violet-line:#CBB6EE;
+    --green:#128A5B;
+    --amber:#C9820A;
+    --red:#D8341C;
+    --red-ink:#9A2413;
+    --focus:#1A1626;
+    --radius:3px;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --disp:"Space Grotesk",system-ui,sans-serif;
+    --ui:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  header.top{border-bottom:1px solid var(--line-strong);background:var(--paper);position:sticky;top:0;z-index:20}
+  .top-inner{display:flex;align-items:center;gap:16px;padding:16px 0 15px}
+  .mark{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .mark .glyph{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .mark .glyph b{color:var(--violet)}
+  .mark .sub{font-size:12px;color:var(--steel);font-weight:500;border-left:1px solid var(--line-strong);padding-left:10px;white-space:nowrap}
+  .top-spacer{flex:1}
+  .conn-dot{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--steel);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+  .conn-dot .d{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}
+  .conn-dot.live .d{background:var(--green);box-shadow:0 0 0 3px rgba(18,138,91,.15)}
+
+  .board{display:flex;border:1px solid var(--line-strong);background:var(--card);border-radius:var(--radius);overflow:hidden;margin:20px 0 4px}
+  .stat{flex:1;padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+  .stat:last-child{border-right:0}
+  .stat .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:600}
+  .stat .v{font-family:var(--disp);font-weight:700;font-size:26px;line-height:1.1;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat.ready .v{color:var(--violet)}
+  .stat.ok .v{color:var(--green)}
+  .stat.inv .v{color:var(--red-ink)}
+  .stat.den .v{color:var(--amber)}
+  .board-note{font-size:11.5px;color:var(--steel);margin:8px 2px 0;font-family:var(--mono)}
+
+  .gate{max-width:600px;margin:52px auto;padding:0 4px}
+  .gate h1{font-family:var(--disp);font-weight:600;font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+  .gate p.lead{color:var(--ink-2);margin:0 0 24px;font-size:14.5px}
+  .field{margin-bottom:15px}
+  .field label,.flabel{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);font-weight:600;margin-bottom:7px}
+  .tokrow{display:flex;gap:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  input[type=text],input[type=password],input[type=number],input[type=email],textarea,select{width:100%;font-family:var(--ui);font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 12px;outline:none;transition:border-color .12s,box-shadow .12s}
+  input.mono,textarea.mono{font-family:var(--mono);font-size:13px}
+  input:focus,textarea:focus,select:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(26,22,38,.1)}
+  .btn{font-family:var(--ui);font-weight:600;font-size:14px;border-radius:var(--radius);border:1px solid var(--ink);background:var(--ink);color:#fff;padding:11px 18px;cursor:pointer;white-space:nowrap;transition:transform .04s,background .12s,opacity .12s}
+  .btn:hover{background:#000}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--violet);border-color:var(--violet)}
+  .btn.primary:hover{background:var(--violet-ink);border-color:var(--violet-ink)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .btn.ghost:hover{background:var(--paper-2)}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .hint{font-size:12.5px;color:var(--steel);margin-top:10px;line-height:1.55}
+  .hint a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .gate .adv{margin-top:16px;border-top:1px dashed var(--line-strong);padding-top:14px}
+  .gate summary{cursor:pointer;font-size:12.5px;color:var(--steel);font-weight:600;font-family:var(--mono);letter-spacing:.04em;list-style:none}
+  .gate summary::-webkit-details-marker{display:none}
+  .gate-adv-plus::before{content:"+ ";color:var(--steel)}
+  details[open] .gate-adv-plus::before{content:"– "}
+  .alert{border-radius:var(--radius);padding:12px 14px;font-size:13px;margin-top:14px;line-height:1.5}
+  .alert.err{background:#FBE7E3;border:1px solid #F0B4A9;color:var(--red-ink)}
+  .alert.err code{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:2px}
+  .sectlabel{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);font-weight:600;margin:22px 0 10px}
+  .remember{display:flex;gap:9px;align-items:flex-start;margin-top:16px;cursor:pointer}
+  .remember input{width:16px;height:16px;margin-top:2px;accent-color:var(--violet);flex:none}
+  .remember span{font-size:12.5px;color:var(--ink-2);line-height:1.5}
+
+  .console{display:grid;grid-template-columns:470px 1fr;gap:22px;margin:22px 0 60px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line-strong);border-radius:var(--radius)}
+  .panel .head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .panel .head h2{margin:0;font-family:var(--disp);font-weight:600;font-size:14px}
+  .panel .head .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+  .panel .body{padding:16px}
+
+  .tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
+  .tab{appearance:none;border:0;background:var(--card);border-right:1px solid var(--line);padding:9px 4px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);cursor:pointer}
+  .tab:last-child{border-right:0}.tab:hover{background:var(--paper-2)}
+  .tab[aria-selected=true]{background:var(--ink);color:#fff}
+
+  .fgroup{margin-bottom:15px}
+  .counter{float:right;font-weight:500;color:var(--steel);letter-spacing:0;text-transform:none;font-size:11px}
+  textarea#ips{min-height:110px;resize:vertical;line-height:1.6}
+  textarea#extra{min-height:70px;resize:vertical}
+  textarea#raw{min-height:340px;resize:vertical;line-height:1.5}
+  .parsed{font-family:var(--mono);font-size:11.5px;color:var(--steel);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+  .parsed b{color:var(--ink);font-weight:600}
+  .parsed .bad{color:var(--red)}
+  .checkrow{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-2);cursor:pointer;margin-top:4px}
+  .checkrow input{width:16px;height:16px;accent-color:var(--violet)}
+  details.opt{margin:6px 0 15px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+  details.opt summary{cursor:pointer;list-style:none;padding:9px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);font-weight:600}
+  details.opt summary::-webkit-details-marker{display:none}
+  details.opt summary::before{content:"▸ ";color:var(--steel)}
+  details.opt[open] summary::before{content:"▾ "}
+  details.opt .optbody{padding:0 12px 12px}
+  .mini{font-size:11.5px;color:var(--steel);margin-top:6px;line-height:1.5}
+  .submit-row{margin-top:18px;display:flex;gap:10px;align-items:center}
+  .submit-row .btn{flex:1}
+
+  .empty{padding:52px 20px;text-align:center;color:var(--steel)}
+  .empty .big{font-family:var(--disp);font-weight:600;font-size:16px;color:var(--ink-2);margin-bottom:6px}
+  .empty p{font-size:13px;margin:0;max-width:340px;margin-inline:auto}
+  .prog{height:3px;background:var(--paper-2);overflow:hidden}
+  .prog .bar{height:100%;width:0;background:var(--violet);transition:width .25s}
+  .running-note{font-family:var(--mono);font-size:11px;color:var(--steel);padding:8px 16px;border-bottom:1px solid var(--line)}
+  ul.records{list-style:none;margin:0;padding:0;max-height:600px;overflow:auto}
+  li.rec{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+  li.rec:last-child{border-bottom:0}
+  .rec .idx{font-family:var(--mono);font-size:11px;color:var(--line-strong);font-weight:600;text-align:right}
+  .rec .obj{min-width:0}
+  .rec .obj .val{font-family:var(--mono);font-size:13px;color:var(--ink);word-break:break-all;line-height:1.35}
+  .rec .obj .meta{font-family:var(--mono);font-size:10.5px;color:var(--steel);margin-top:3px}
+  .rec .obj .meta.error{color:var(--red-ink)}
+  .chip{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:100px;white-space:nowrap;border:1px solid transparent}
+  .chip.pending{background:var(--paper-2);color:var(--steel);border-color:var(--line-strong)}
+  .chip.sending{background:var(--violet-soft);color:var(--violet-ink);border-color:var(--violet-line)}
+  .chip.ok{background:#DBF0E7;color:var(--green);border-color:#A6D9C4}
+  .chip.inv{background:#FBE7E3;color:var(--red-ink);border-color:#F0B4A9}
+  .chip.den{background:#F8EBCF;color:var(--amber);border-color:#EAD199}
+  @keyframes stamp{0%{transform:scale(1.12);opacity:.4}100%{transform:scale(1);opacity:1}}
+  .chip.stamp{animation:stamp .26s cubic-bezier(.2,.8,.3,1)}
+  .manifest-tools{display:flex;gap:8px}
+
+  footer.foot{border-top:1px solid var(--line-strong);padding:22px 0 40px;color:var(--steel);font-size:12px}
+  footer.foot a{color:var(--ink-2)}
+  .kbd{font-family:var(--mono);font-size:11px;background:var(--paper-2);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:3px;padding:1px 5px;color:var(--ink-2)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--radius);font-size:13px;transition:opacity .18s,transform .18s;z-index:60;pointer-events:none;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none !important}
+  @media (max-width:900px){.console{grid-template-columns:1fr}.board{flex-wrap:wrap}.stat{flex:1 1 50%;border-bottom:1px solid var(--line)}.mark .sub{display:none}.two{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="mark"><span class="glyph">XARF<b>·</b>RELAY</span><span class="sub">Abusix Global Reporting console</span></div>
+    <div class="top-spacer"></div>
+    <span class="conn-dot" id="connDot"><span class="d"></span><span id="connLabel">offline</span></span>
+  </div>
+</header>
+
+<!-- ============ GATE ============ -->
+<section id="gate" class="wrap">
+  <div class="gate">
+    <h1>Set up your reporter profile</h1>
+    <p class="lead">Report abuse to Abusix's Global Reporting Service. Abusix packages each report in XARF and emails the responsible abuse desk on your behalf. Your API key and details stay in this browser only.</p>
+
+    <div class="field">
+      <label for="apikey">Data Channel API key (x-api-key)</label>
+      <input id="apikey" class="mono" type="password" placeholder="paste key…" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <div class="sectlabel">Reporter identity — included on every report</div>
+    <div class="two">
+      <div class="field"><label for="rOrg">Reporter org</label><input id="rOrg" type="text" placeholder="ExampleOrg" /></div>
+      <div class="field"><label for="rEmail">Reporter email</label><input id="rEmail" type="email" placeholder="reports@example.com" /></div>
+    </div>
+    <div class="field"><label for="rDomain">Reporter org domain</label><input id="rDomain" type="text" placeholder="example.com" /></div>
+
+    <p class="hint">Create a Data Channel key at <a href="https://app.abusix.com/data-channels" target="_blank" rel="noopener">app.abusix.com/data-channels</a>. New keys are reviewed and approved by Abusix after your first submissions — until then you may see <code style="font-family:var(--mono)">permission denied</code>.</p>
+
+    <details class="adv"><summary class="gate-adv-plus">Advanced — API endpoint override</summary>
+      <div class="field" style="margin-top:14px"><label for="base">API base URL</label>
+        <input id="base" class="mono" type="text" value="https://datachannels.abusix.com" spellcheck="false" />
+        <p class="hint" style="margin-top:8px">Only change this if you route through your own proxy (see the README) to get around browser CORS. Enter the base only — the portal appends <code style="font-family:var(--mono)">/data/xarf</code>.</p>
+      </div>
+    </details>
+
+    <label class="remember" for="remember"><input type="checkbox" id="remember" /><span><b style="font-weight:600">Remember on this device.</b> Stores your key and reporter profile in this browser so you stay set up across sessions. Leave off on shared machines.</span></label>
+
+    <div style="margin-top:18px"><button class="btn" id="enterBtn">Enter console</button></div>
+    <div id="gateErr" class="alert err hidden"></div>
+  </div>
+</section>
+
+<!-- ============ CONSOLE ============ -->
+<main id="app" class="wrap hidden">
+  <div class="board">
+    <div class="stat ready"><div class="k">Reports ready</div><div class="v" id="bReady">0</div></div>
+    <div class="stat ok"><div class="k">Sent · session</div><div class="v" id="bOk">0</div></div>
+    <div class="stat inv"><div class="k">Invalid · session</div><div class="v" id="bInv">0</div></div>
+    <div class="stat den"><div class="k">Denied/other · session</div><div class="v" id="bDen">0</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <p class="board-note" id="boardNote">One XARF report is sent per IP. Reporter: <b id="whoAmI"></b></p>
+    <button class="btn ghost sm" id="editProfile">Edit profile / key</button>
+  </div>
+
+  <div class="console">
+    <!-- form -->
+    <section class="panel" aria-label="New report">
+      <div class="head"><h2>New report</h2><span class="tag">xarf</span></div>
+      <div class="body">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-mode="guided" aria-selected="true">Guided</button>
+          <button class="tab" role="tab" data-mode="raw" aria-selected="false">Raw XARF</button>
+        </div>
+
+        <!-- guided -->
+        <div id="guidedMode">
+          <div class="fgroup two">
+            <div><label class="flabel" for="rClass">Report class</label>
+              <select id="rClass">
+                <option>Connection</option><option>Content</option><option>Messaging</option>
+                <option>Copyright</option><option>Infrastructure</option><option>Vulnerability</option><option>Reputation</option>
+              </select>
+            </div>
+            <div><label class="flabel" for="rType">Report type</label>
+              <input id="rType" list="typeList" value="Login-Attack" spellcheck="false" />
+              <datalist id="typeList"></datalist>
+            </div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel" for="ips">Source IPs <span class="counter">one per line</span></label>
+            <textarea id="ips" class="mono" placeholder="45.148.10.72&#10;203.0.113.9" spellcheck="false"></textarea>
+            <div class="parsed" id="parsed"><span><b id="pCount">0</b> reports</span><span id="pBadWrap" class="hidden bad"><b id="pBad">0</b> look invalid</span></div>
+          </div>
+
+          <div class="fgroup two">
+            <div><label class="flabel" for="rDate">Date (UTC)</label><input id="rDate" class="mono" type="text" spellcheck="false" /></div>
+            <div><label class="flabel" for="rPort">Source port <span class="counter">optional</span></label><input id="rPort" type="number" min="0" placeholder="e.g. 22" /></div>
+          </div>
+
+          <div class="fgroup two">
+            <div><label class="flabel" for="rProto">Protocol <span class="counter">optional</span></label><input id="rProto" type="text" placeholder="tcp / smtp / http" spellcheck="false" /></div>
+            <div><label class="flabel" for="rUrl">Source URL <span class="counter">optional</span></label><input id="rUrl" type="text" placeholder="http://…" spellcheck="false" /></div>
+          </div>
+
+          <div class="fgroup">
+            <label class="flabel" for="rDesc">Description <span class="counter">optional</span></label>
+            <input id="rDesc" type="text" placeholder="e.g. SSH brute-force, 40+ attempts in 5 min" />
+          </div>
+
+          <label class="checkrow"><input type="checkbox" id="rDisclosure" checked /> Disclosure — allow the report to be shared with the receiving network</label>
+
+          <details class="opt" style="margin-top:14px"><summary>Extra Report fields (JSON)</summary>
+            <div class="optbody">
+              <textarea id="extra" class="mono" placeholder='{ "DestinationIp": "10.0.0.5", "FileHash": "…" }'></textarea>
+              <p class="mini">Merged into the <code style="font-family:var(--mono)">Report</code> object — use for type-specific fields required by the <a href="https://github.com/xarf/xarf-spec/tree/main/schemas/v4/types" target="_blank" rel="noopener">XARF v4 schema</a>.</p>
+            </div>
+          </details>
+
+          <details class="opt"><summary>On behalf of (optional)</summary>
+            <div class="optbody">
+              <div class="two">
+                <div class="fgroup"><label class="flabel" for="cOrg">Complainant org</label><input id="cOrg" type="text" /></div>
+                <div class="fgroup"><label class="flabel" for="cEmail">Complainant email</label><input id="cEmail" type="email" /></div>
+              </div>
+              <div class="fgroup"><label class="flabel" for="cDomain">Complainant domain</label><input id="cDomain" type="text" /></div>
+            </div>
+          </details>
+
+          <details class="opt"><summary>Payload preview</summary>
+            <div class="optbody"><textarea id="preview" class="mono" readonly style="min-height:150px"></textarea></div>
+          </details>
+
+          <div class="submit-row">
+            <button class="btn primary" id="submitBtn" disabled>Send reports</button>
+            <button class="btn ghost sm" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <!-- raw -->
+        <div id="rawMode" class="hidden">
+          <div class="fgroup">
+            <label class="flabel" for="raw">XARF JSON <span class="counter">single report</span></label>
+            <textarea id="raw" class="mono" spellcheck="false"></textarea>
+            <p class="mini">Sent exactly as written to <code style="font-family:var(--mono)">/data/xarf</code>. Must be valid JSON per the <a href="https://docs.abusix.com/docs/portal/submit-data/API" target="_blank" rel="noopener">Abusix XARF schema</a>.</p>
+          </div>
+          <div class="submit-row">
+            <button class="btn primary" id="rawSubmit">Send raw report</button>
+            <button class="btn ghost sm" id="rawTemplate">Reset template</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- manifest -->
+    <section class="panel" aria-label="Results">
+      <div class="head"><div style="display:flex;align-items:center;gap:12px"><h2>Manifest</h2><span class="tag" id="manifestTag">idle</span></div>
+        <div class="manifest-tools"><button class="btn ghost sm" id="exportBtn" disabled>Export CSV</button><button class="btn ghost sm" id="resetBtn" disabled>Reset</button></div>
+      </div>
+      <div class="prog"><div class="bar" id="progBar"></div></div>
+      <div class="running-note hidden" id="runNote"></div>
+      <div>
+        <div class="empty" id="manifestEmpty">
+          <div class="big">Nothing sent yet</div>
+          <p>Pick a report type, add source IPs, and send. Each IP becomes one XARF report with its own status and Abusix reference id.</p>
+        </div>
+        <ul class="records" id="records"></ul>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    Independent front-end for the <a href="https://docs.abusix.com/docs/abuse-reporting/global-reporting/abusix-global-reporting-service" target="_blank" rel="noopener">Abusix Global Reporting Service</a>. Not affiliated with Abusix. Reports use the <a href="https://abusix.com/xarf/" target="_blank" rel="noopener">XARF</a> format. Tip: <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> to send.
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+
+/* report types by class (suggestions; the field stays editable) */
+const TYPES={
+  Connection:["Login-Attack","Brute-Force","Port-Scan","DDoS","SSH-Attack","RDP-Attack","Auth-Failure"],
+  Content:["Phishing","Malware","Fraud","Defacement","Scam"],
+  Messaging:["Spam"],
+  Copyright:["Copyright","P2P","Streaming"],
+  Infrastructure:["Bot","Compromised-Server","Proxy","C2","Open-Resolver"],
+  Vulnerability:["Open-Service","Vulnerable-Service"],
+  Reputation:["Blocklist"],
+};
+
+const state={
+  key:"", base:"https://datachannels.abusix.com",
+  reporter:{org:"",domain:"",email:""},
+  mode:"guided",
+  records:[],
+  running:false,
+  session:{ok:0,inv:0,den:0},
+};
+
+/* ---- storage (session default; localStorage if "remember") ---- */
+const REMEMBER="xarf_remember", K="xarf_key", B="xarf_base", R="xarf_reporter";
+const SS={
+  get remembered(){try{return localStorage.getItem(REMEMBER)==="1"}catch(e){return false}},
+  load(){try{
+    const st=this.remembered?localStorage:sessionStorage;
+    return {key:st.getItem(K)||"", base:st.getItem(B)||"", reporter:JSON.parse(st.getItem(R)||"null"), remember:this.remembered};
+  }catch(e){return {key:"",base:"",reporter:null,remember:false}}},
+  save(key,base,reporter,remember){try{
+    [localStorage,sessionStorage].forEach(s=>{s.removeItem(K);s.removeItem(B);s.removeItem(R);}); localStorage.removeItem(REMEMBER);
+    const st=remember?localStorage:sessionStorage;
+    st.setItem(K,key); if(base)st.setItem(B,base); st.setItem(R,JSON.stringify(reporter));
+    if(remember)localStorage.setItem(REMEMBER,"1");
+  }catch(e){}},
+  clear(){try{[localStorage,sessionStorage].forEach(s=>{s.removeItem(K);s.removeItem(B);s.removeItem(R);});localStorage.removeItem(REMEMBER);}catch(e){}},
+};
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600);}
+function trimBase(b){return b.replace(/\/+$/,"");}
+function nowISO(){return new Date().toISOString().replace(/\.\d+Z$/,"Z");}
+const RE_V4=/^(\d{1,3}\.){3}\d{1,3}$/;
+function looksIP(v){ if(RE_V4.test(v))return v.split(".").every(o=>+o>=0&&+o<=255); return v.includes(":")&&/^[0-9a-fA-F:]+$/.test(v); }
+
+/* ================= gate ================= */
+function enterConsole(){
+  const key=$("#apikey").value.trim();
+  const org=$("#rOrg").value.trim(), email=$("#rEmail").value.trim(), domain=$("#rDomain").value.trim();
+  const base=trimBase($("#base").value.trim()||"https://datachannels.abusix.com");
+  const err=$("#gateErr"); err.classList.add("hidden");
+  if(!key){ return gateErr("Enter your Data Channel API key."); }
+  if(!org||!email){ return gateErr("Reporter org and email are required — they appear on every report."); }
+  state.key=key; state.base=base; state.reporter={org,domain,email};
+  SS.save(key,base,state.reporter,$("#remember").checked);
+  $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#connDot").classList.add("live"); $("#connLabel").textContent="ready";
+  $("#whoAmI").textContent=`${org} <${email}>`;
+  $("#rDate").value=nowISO();
+  syncTypes(); refreshParse(); buildPreview(); resetTemplate();
+}
+function gateErr(msg){const e=$("#gateErr");e.textContent=msg;e.classList.remove("hidden");}
+function editProfile(){
+  $("#app").classList.add("hidden"); $("#gate").classList.remove("hidden");
+  $("#connDot").classList.remove("live"); $("#connLabel").textContent="offline";
+}
+
+/* ================= types ================= */
+function syncTypes(){
+  const cls=$("#rClass").value; const list=TYPES[cls]||[];
+  $("#typeList").innerHTML=list.map(t=>`<option value="${t}">`).join("");
+  if(list.length && !list.includes($("#rType").value)) $("#rType").value=list[0];
+  buildPreview();
+}
+
+/* ================= parse ================= */
+function parseIPs(){
+  const raw=$("#ips").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const seen=new Set(),u=[]; for(const v of raw){const k=v.toLowerCase();if(!seen.has(k)){seen.add(k);u.push(v);}}
+  return {unique:u, bad:u.filter(v=>!looksIP(v))};
+}
+function refreshParse(){
+  const {unique,bad}=parseIPs();
+  $("#pCount").textContent=unique.length; $("#bReady").textContent=unique.length;
+  $("#pBadWrap").classList.toggle("hidden",bad.length===0); $("#pBad").textContent=bad.length;
+  $("#submitBtn").disabled = state.running || unique.length===0 || !$("#rType").value.trim();
+  buildPreview();
+}
+
+/* ================= build payload ================= */
+function reportObject(ip){
+  const rep={ ReportType:$("#rType").value.trim(), ReportClass:$("#rClass").value, Date:$("#rDate").value.trim()||nowISO(), SourceIp:ip };
+  const port=$("#rPort").value.trim(); if(port) rep.SourcePort=Number(port);
+  const proto=$("#rProto").value.trim(); if(proto) rep.Protocol=proto;
+  const url=$("#rUrl").value.trim(); if(url) rep.SourceUrl=url;
+  const desc=$("#rDesc").value.trim(); if(desc) rep.Description=desc;
+  const extraRaw=$("#extra").value.trim();
+  if(extraRaw){ try{ Object.assign(rep, JSON.parse(extraRaw)); }catch(e){ /* surfaced in preview */ } }
+  return rep;
+}
+function payloadFor(ip){
+  const p={ Version:"4", ReporterInfo:{ ReporterOrg:state.reporter.org, ReporterOrgDomain:state.reporter.domain, ReporterOrgEmail:state.reporter.email } };
+  const cOrg=$("#cOrg").value.trim(), cEmail=$("#cEmail").value.trim(), cDomain=$("#cDomain").value.trim();
+  if(cOrg||cEmail||cDomain){ p.OnBehalfOf={}; if(cOrg)p.OnBehalfOf.ComplainantOrg=cOrg; if(cDomain)p.OnBehalfOf.ComplainantOrgDomain=cDomain; if(cEmail)p.OnBehalfOf.ComplainantOrgEmail=cEmail; }
+  p.Disclosure=$("#rDisclosure").checked;
+  p.Report=reportObject(ip);
+  return p;
+}
+function buildPreview(){
+  if(state.mode!=="guided") return;
+  const {unique}=parseIPs();
+  const ip=unique[0]||"<source-ip>";
+  let extraErr="";
+  const extraRaw=$("#extra").value.trim();
+  if(extraRaw){ try{ JSON.parse(extraRaw); }catch(e){ extraErr=" // ⚠ Extra JSON is invalid and will be ignored"; } }
+  $("#preview").value=JSON.stringify(payloadFor(ip),null,2)+extraErr;
+}
+
+/* ================= submit (guided batch) ================= */
+async function postXARF(payloadText){
+  const url=trimBase(state.base)+"/data/xarf";
+  let res;
+  try{ res=await fetch(url,{method:"POST",headers:{"x-api-key":state.key,"Content-Type":"application/json","Accept":"application/json"},body:payloadText}); }
+  catch(e){ return {kind:"network"}; }
+  let d=null; try{ d=await res.json(); }catch(e){}
+  return {status:res.status, data:d};
+}
+function classify(r){
+  if(r.kind==="network") return {st:"den", meta:"network / CORS error"};
+  const {status,data}=r;
+  if(status===201||status===200) return {st:"ok", meta:data&&data.id?("id "+String(data.id).slice(0,18)+"…"):"accepted", id:data&&data.id};
+  if(status===400) return {st:"inv", meta:(data&&data.error)||"validation failed"};
+  if(status===403) return {st:"den", meta:(data&&data.error)||"permission denied"};
+  if(status===401) return {st:"den", meta:"unauthorized (check key)"};
+  if(status===503) return {st:"den", meta:"service unavailable — retry later"};
+  return {st:"den", meta:(data&&data.error)||("http "+status)};
+}
+
+async function sendReports(){
+  const {unique}=parseIPs();
+  if(!unique.length){ toast("Add at least one source IP."); return; }
+  if(!$("#rType").value.trim()){ toast("Enter a report type."); return; }
+  const extraRaw=$("#extra").value.trim();
+  if(extraRaw){ try{ JSON.parse(extraRaw); }catch(e){ toast("Extra fields JSON is invalid."); return; } }
+
+  state.records=unique.map((ip,i)=>({i:i+1, ip, status:"pending", meta:""}));
+  renderManifest(); $("#manifestEmpty").classList.add("hidden");
+  state.running=true; refreshParse();
+  $("#submitBtn").textContent="Sending…"; $("#exportBtn").disabled=true; $("#resetBtn").disabled=true;
+  $("#manifestTag").textContent="sending"; $("#runNote").classList.remove("hidden");
+  const total=state.records.length; let done=0;
+
+  const queue=[...state.records], CC=Math.min(3,queue.length);
+  async function worker(){
+    while(queue.length){
+      const r=queue.shift(); setRec(r,"sending");
+      const res=await postXARF(JSON.stringify(payloadFor(r.ip)));
+      const c=classify(res); r.status=c.st; r.meta=c.meta;
+      state.session[c.st]++; setRec(r,c.st,true);
+      done++; $("#progBar").style.width=Math.round(done/total*100)+"%";
+      $("#runNote").textContent=`Sending ${done} / ${total}…`; renderBoard();
+      await new Promise(z=>setTimeout(z,150));
+    }
+  }
+  await Promise.all(Array.from({length:CC},worker));
+
+  state.running=false; refreshParse();
+  $("#submitBtn").textContent="Send reports"; $("#exportBtn").disabled=false; $("#resetBtn").disabled=false;
+  $("#manifestTag").textContent="done";
+  const s=state.session; $("#runNote").textContent=`Done — ${s.ok} sent · ${s.inv} invalid · ${s.den} denied/other.`;
+  toast("Reports sent.");
+}
+
+/* ================= raw submit ================= */
+async function sendRaw(){
+  const txt=$("#raw").value.trim();
+  if(!txt){ toast("Paste a XARF JSON report."); return; }
+  try{ JSON.parse(txt); }catch(e){ toast("That isn't valid JSON."); return; }
+  let ip="(raw report)"; try{ const o=JSON.parse(txt); ip=(o.Report&&o.Report.SourceIp)||o.source_identifier||"(raw report)"; }catch(e){}
+  state.records=[{i:1, ip, status:"sending", meta:""}];
+  renderManifest(); $("#manifestEmpty").classList.add("hidden");
+  $("#manifestTag").textContent="sending"; $("#runNote").classList.remove("hidden"); $("#runNote").textContent="Sending raw report…";
+  $("#rawSubmit").disabled=true;
+  const res=await postXARF(txt); const c=classify(res);
+  const r=state.records[0]; r.status=c.st; r.meta=c.meta; state.session[c.st]++; setRec(r,c.st,true);
+  renderBoard(); $("#progBar").style.width="100%"; $("#manifestTag").textContent="done";
+  $("#runNote").textContent=`Done — ${c.st==="ok"?"sent":c.meta}.`; $("#rawSubmit").disabled=false;
+  $("#exportBtn").disabled=false; $("#resetBtn").disabled=false;
+}
+function resetTemplate(){
+  const tmpl={ Version:"4",
+    ReporterInfo:{ ReporterOrg:state.reporter.org, ReporterOrgDomain:state.reporter.domain, ReporterOrgEmail:state.reporter.email },
+    Disclosure:true,
+    Report:{ ReportType:"Login-Attack", ReportClass:"Connection", Date:nowISO(), SourceIp:"192.0.2.55", SourcePort:22, Protocol:"tcp", Description:"SSH brute-force" } };
+  $("#raw").value=JSON.stringify(tmpl,null,2);
+}
+
+/* ================= manifest ================= */
+const CHIP={pending:"queued",sending:"sending",ok:"sent",inv:"invalid",den:"denied"};
+function renderManifest(){ $("#records").innerHTML=state.records.map(recRow).join(""); }
+function recRow(r){
+  const cls=r.status==="inv"||r.status==="den"?"meta error":"meta";
+  const meta=r.meta?`<div class="${cls}">${escapeHtml(r.meta)}</div>`:"";
+  return `<li class="rec" data-i="${r.i}"><div class="idx">${String(r.i).padStart(2,"0")}</div><div class="obj"><div class="val">${escapeHtml(r.ip)}</div>${meta}</div><span class="chip ${r.status}">${CHIP[r.status]||r.status}</span></li>`;
+}
+function setRec(r,st,stamp){
+  r.status=st; const li=$(`#records li[data-i="${r.i}"]`); if(!li)return;
+  const chip=li.querySelector(".chip"); chip.className="chip "+st+(stamp?" stamp":""); chip.textContent=CHIP[st]||st;
+  const obj=li.querySelector(".obj"); let m=obj.querySelector(".meta");
+  if(r.meta){ if(!m){m=document.createElement("div");obj.appendChild(m);} m.className=(st==="inv"||st==="den")?"meta error":"meta"; m.textContent=r.meta; }
+}
+function renderBoard(){ $("#bOk").textContent=state.session.ok; $("#bInv").textContent=state.session.inv; $("#bDen").textContent=state.session.den; }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ================= export / reset ================= */
+function exportCSV(){
+  if(!state.records.length)return;
+  const rows=[["#","source_ip","status","detail"]];
+  state.records.forEach(r=>rows.push([r.i,r.ip,r.status,r.meta]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download=`xarf-relay-${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+function resetManifest(){
+  if(state.running)return;
+  state.records=[]; $("#records").innerHTML=""; $("#manifestEmpty").classList.remove("hidden");
+  $("#progBar").style.width="0"; $("#runNote").classList.add("hidden"); $("#manifestTag").textContent="idle";
+  $("#exportBtn").disabled=true; $("#resetBtn").disabled=true;
+}
+
+/* ================= mode ================= */
+function setMode(m){
+  state.mode=m;
+  $$(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.mode===m)));
+  $("#guidedMode").classList.toggle("hidden",m!=="guided");
+  $("#rawMode").classList.toggle("hidden",m!=="raw");
+}
+
+/* ================= init ================= */
+function init(){
+  const s=SS.load();
+  if(s.key) $("#apikey").value=s.key;
+  if(s.base) $("#base").value=s.base;
+  if(s.reporter){ $("#rOrg").value=s.reporter.org||""; $("#rEmail").value=s.reporter.email||""; $("#rDomain").value=s.reporter.domain||""; }
+  $("#remember").checked=s.remember;
+  $("#rDate").value=nowISO();
+
+  $("#enterBtn").addEventListener("click",enterConsole);
+  $("#editProfile").addEventListener("click",editProfile);
+  $$(".tab").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+  $("#rClass").addEventListener("change",syncTypes);
+  $("#rType").addEventListener("input",refreshParse);
+  ["ips"].forEach(id=>$("#"+id).addEventListener("input",refreshParse));
+  ["rDate","rPort","rProto","rUrl","rDesc","extra","cOrg","cEmail","cDomain","rDisclosure"].forEach(id=>$("#"+id).addEventListener("input",buildPreview));
+  $("#rDisclosure").addEventListener("change",buildPreview);
+  $("#submitBtn").addEventListener("click",sendReports);
+  $("#clearBtn").addEventListener("click",()=>{$("#ips").value="";refreshParse();});
+  $("#exportBtn").addEventListener("click",exportCSV);
+  $("#resetBtn").addEventListener("click",resetManifest);
+  $("#rawSubmit").addEventListener("click",sendRaw);
+  $("#rawTemplate").addEventListener("click",resetTemplate);
+  $("#ips").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();if(!$("#submitBtn").disabled)sendReports();}});
+  $("#apikey").addEventListener("keydown",e=>{if(e.key==="Enter")enterConsole();});
+
+  syncTypes();
+  // auto-enter if a remembered profile exists
+  if(s.remember && s.key && s.reporter && s.reporter.org && s.reporter.email) enterConsole();
+}
+init();
+</script>
+</body>
+</html>
